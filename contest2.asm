@@ -143,6 +143,7 @@
 	mov bstrength, 13
 	mov bmagic, 5
 	jmp turn1
+;;Mage initialization
 	mage:
 	mov strength, 5
 	mov magic, 11
@@ -156,6 +157,7 @@
 	mov bmagic, 11
 	mov absorb, 1
 	jmp turn1
+;;Dancer initialization
 	dancer:
 	mov fullheal,1 
 	mov strength, 7
@@ -175,7 +177,8 @@
 
 
 	turn1:
-	;;Ultimately this portion heals the player by roughly 15 * the percentage of mp they are missing
+	;;This portion heals the player by roughly 15 * the percentage of mp they are missing, and prints the text about what happened
+	;;This is done if the player has selected the priest buff in the final shop, otherwise it is skipped
 	mov eax, white + (black * 16)
 	call SetTextColor
 	cmp priest, 1
@@ -314,7 +317,7 @@
 	;I don't remember if we went over ReadInt specifically in class, but I assumed if ReadString works in one of our labs, there'd probably be a ReadInt, and that worked. Same with Writeint, found the register details in the book.
 	call Clrscr
 	mov input, eax
-	;;Decide branch based on what the player enters
+	;;Decide action branch based on what the player enters
 	dec input
 	jz attack
 	dec input
@@ -384,8 +387,8 @@
 	attack3:
 	;;If the player is hexblade,give the bonus that deals 1/8th of the enemy's health. A bonus 16th if dancer.
 	;;I originally thought of having the subclasses as upgrades to the existing classes, this was Dancer's
-	;; I decided to open them up for more player creativity, but still wanted to give dancer something
-	;;Since it lost a piece of its vision more than the others in doing so
+	;; I decided to open them up for more player creativity and to add more than 3, but still wanted to give dancer something,
+	;; since it lost a piece of its vision more than the others in doing so.
 	cmp hexblade, 1
 	jl attack4
 	mov eax, lightmagenta + (black * 16)
@@ -399,9 +402,10 @@
 
 	cmp class, 3
 	jne attack35
+	;;Give a bonus 50% damage buff to hexblade, if player is dancer
 	shr ebx, 1
 	add eax, ebx
-
+	;;Write how much was taken
 	attack35:
 	call WriteInt
 	sub dhealth,eax
@@ -453,6 +457,7 @@
 	call WriteInt
 	mov eax, yellow + (black * 16)
 	CALL CRLF
+	;;victory check
 	cmp dhealth, 0
 	jle win
 	jmp enemy
@@ -493,6 +498,7 @@
 	je shockfail
 	cmp mp, 30
 	jb shockfail
+	;;Write message that you healed
 	sub mp, 30
 	mov eax, green + (black * 16)
 	call SetTextColor
@@ -507,6 +513,8 @@
 	jmp enemy
 
 	aborp:
+	;;Heal the player and their MP reserve's for the enemy's average damage, as long as player is mage
+	;;Additionally, make sure this is the only time it has been used this round.
 	cmp absorb, 1
 	jne turn1
 	cmp class, 2
@@ -577,7 +585,7 @@
 	call SetTextColor
 
 	
-	
+	;;Write that you did it 
 	mov edx,OFFSET prompt8
 	call WriteString
 
@@ -611,7 +619,7 @@
 	mov eax, magenta + (black * 16)
 	call SetTextColor
 	call Randomize
-
+	;;Check if poison effects should be done, and prep poison text
 	mov edx,OFFSET prompt35
 	cmp epoison, 0
 	je enemy11
@@ -647,7 +655,7 @@
 	
 
 	enemy11:
-
+	;;If the player used absorb, give them their absorption bonus instead of hurting them
 	cmp absorbing, 1
 	jne enemy12
 	mov eax, cyan + (black * 16)
@@ -703,6 +711,7 @@
 	jmp enemy175
 
 	enemy15:
+	;;Hurt the player, and write how much, for the enemy's attack
 	sub phealth, ebx
 	add eax, dstrength
 	call WriteInt
@@ -800,6 +809,7 @@
 
 
 	shop1:
+	;;Write the numerous descriptions for the shop, and activate the effects when purchased
 	mov eax, yellow + (gray * 16)
 	call SetTextColor
 	call Clrscr
@@ -831,7 +841,7 @@
 	sub choices, 1
 	call ReadInt
 	mov input, eax
-
+	;;Jump to the activating the effect that the player chose with their 2 slots
 	cmp input, 1
 	je chosepoison
 	cmp input, 2
@@ -875,6 +885,7 @@
 
 
 	transition12:
+	;;Start restoring the player hp and checking for overheal between rounds
 	cmp choices, 1
 	mov eax, mhp
 	shr eax, 1
