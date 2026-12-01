@@ -91,7 +91,7 @@
 	prompt39 BYTE "2 - Vampire: +1 strength, +50% lifesteal on basic attack", 0
 	prompt40 Byte "3 - Priest: +10 mp, restore health per turn, with more gained the more mp you are missing.", 0
 	prompt41 Byte "4 - Phantom: +3 magic, drain 10 mp on attack.", 0
-	prompt42 Byte "5 - Hexblade: Basic attack deals 5% of enemy's current hp. More effective as dancer.", 0
+	prompt42 Byte "5 - Hexblade: Basic attack deals more relative to enemy's current hp. More effective as dancer.", 0
 	prompt43 Byte "Spells you may have missed:", 0
 	prompt44 Byte "6 - Heal", 0
 	prompt45 Byte "7 - Icicle Shot:", 0
